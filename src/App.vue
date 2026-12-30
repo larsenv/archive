@@ -38,7 +38,7 @@
               />
             </v-col>
             <v-col cols="12" md="6">
-              <h2 class="name">{{ theme.name }}</h2>
+              <h2 class="name"><a :href="`/theme/${theme.id}.html`">{{ theme.name }}</a></h2>
               <p>uploaded by {{ theme.createdBy }} on {{ formatDate(theme.updated || theme.added) }}</p>
               <p v-if="theme.supportedVersion" class="mt-4">
                 Supported Software: {{ theme.software }} {{ theme.supportedVersion }}
@@ -105,6 +105,9 @@ const formatDate = (value) => new Date(value).toDateString()
 .name {
   font-size: 1.5rem;
   font-weight: 400;
+}
+.name a {
+  color: inherit;
 }
 footer a {
   color: #64b5f6;
