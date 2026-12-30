@@ -75,7 +75,8 @@ ${jsonLd({
       { '@type': 'ListItem', position: 2, name: `${software} themes`, item: `${SITE}${path}` }
     ]
   })}
-<style>body{background:#121212;color:#eee;font:16px/1.6 system-ui,sans-serif;max-width:52rem;margin:0 auto;padding:1rem}a{color:#64b5f6}</style>
+<link rel="stylesheet" href="/fonts/rodin.css">
+<style>body{background:#121212;color:#eee;font:16px/1.6 rodin,system-ui,sans-serif;max-width:52rem;margin:0 auto;padding:1rem}a{color:#64b5f6}</style>
 </head>
 <body>
 <p><a href="/">Spiffy360 Archive</a></p>
@@ -130,7 +131,8 @@ ${jsonLd({
       { '@type': 'ListItem', position: 3, name: theme.name, item: `${SITE}${path}` }
     ]
   })}
-<style>body{background:#121212;color:#eee;font:16px/1.6 system-ui,sans-serif;max-width:52rem;margin:0 auto;padding:1rem}a{color:#64b5f6}img{max-width:100%;height:auto}</style>
+<link rel="stylesheet" href="/fonts/rodin.css">
+<style>body{background:#121212;color:#eee;font:16px/1.6 rodin,system-ui,sans-serif;max-width:52rem;margin:0 auto;padding:1rem}a{color:#64b5f6}img{max-width:100%;height:auto}</style>
 </head>
 <body>
 <p><a href="/">Spiffy360 Archive</a> &rsaquo; <a href="${group.path}">${escapeHtml(theme.software)} themes</a></p>

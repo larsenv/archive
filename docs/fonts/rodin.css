@@ -1,0 +1,19 @@
+@font-face {
+  font-family: 'rodin';
+  font-display: swap;
+  font-weight: 400;
+  src: url('/fonts/RodinNTLGPro-DB-Extended.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'rodin';
+  font-display: swap;
+  font-weight: 700;
+  src: url('/fonts/RodinNTLGPro-B-Extended.woff2') format('woff2');
+}
+
+/* Vuetify reads these two variables for all of its text */
+:root {
+  --v-font-body: 'rodin', system-ui, sans-serif;
+  --v-font-heading: 'rodin', system-ui, sans-serif;
+}
