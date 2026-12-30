@@ -1,0 +1,20 @@
+# Spiffy360 Archive
+
+> An archive of 793 Nintendo Wii homebrew themes originally published on Spiffy360, each with a preview image, author, date, user rating and download link.
+
+## Catalog
+
+- [USB Loader GX themes](https://theme.mariocube.com/themes/usb-loader-gx.html): 299 themes
+- [Configurable USB Loader themes](https://theme.mariocube.com/themes/configurable-usb-loader.html): 273 themes
+- [Gecko OS themes](https://theme.mariocube.com/themes/gecko-os.html): 72 themes
+- [Homebrew Channel themes](https://theme.mariocube.com/themes/homebrew-channel.html): 58 themes
+- [WiiFlow themes](https://theme.mariocube.com/themes/wiiflow.html): 42 themes
+- [MyMenuify themes](https://theme.mariocube.com/themes/mymenuify.html): 40 themes
+- [WiiMC themes](https://theme.mariocube.com/themes/wiimc.html): 4 themes
+- [Save Game GX themes](https://theme.mariocube.com/themes/save-game-gx.html): 3 themes
+- [Wodeflow themes](https://theme.mariocube.com/themes/wodeflow.html): 2 themes
+
+## Data
+
+- [themes.json](https://theme.mariocube.com/themes.json): every theme as JSON. Preview images are at https://theme.mariocube.com/img/{id}.jpg
+- [Full download archive](https://archive.org/download/spiffy360_wii_downloads/)

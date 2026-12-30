@@ -1,110 +1,112 @@
 <template>
   <v-app>
-    <v-app-bar app>
-      <v-toolbar-title class="headline text-">
-        <span>Spiffy360 </span>
-        <span class="font-weight-light">Archive</span>
-      </v-toolbar-title>
-      <v-spacer></v-spacer>
-      <v-btn text href="https://rc24.xyz/goodies/themes/" target="_blank">More Themes</v-btn>
+    <v-app-bar>
+      <v-app-bar-title>
+        <h1 class="title">Spiffy360 <span class="font-weight-light">Archive</span></h1>
+      </v-app-bar-title>
+      <v-btn href="https://rc24.xyz/goodies/themes/" target="_blank" rel="noopener" :size="xs ? 'small' : 'default'">{{ xs ? 'More' : 'More Themes' }}</v-btn>
       <v-btn
-        text
         href="https://archive.org/download/spiffy360_wii_downloads/"
         target="_blank"
-      >Downloads Archive</v-btn>
+        rel="noopener"
+        :size="xs ? 'small' : 'default'"
+      >{{ xs ? 'Downloads' : 'Downloads Archive' }}</v-btn>
     </v-app-bar>
-    <v-content class="spiffybg">
-      <v-tabs grow>
-        <v-tab key="wii">Wii</v-tab>
-
-        <v-tab-item key="wii" class="spiffybg">
-          <v-select
-            solo
-            :items="wii_items"
-            label="Software"
-            v-model="wii_value"
-            class="mt-6 mx-12"
-          />
-          <v-text-field
-            solo
-            label="Search"
-            v-model="wii_search"
-            class="mx-12"
-          ></v-text-field>
-          <p v-if="themes.length === 0">Loading...</p>
-          <div v-for="(theme, i) in themes" v-bind:key="i">
-            <v-card shaped class="mb-8 mx-4" v-if="theme.software === wii_value && theme.name.toLowerCase().includes(wii_search.toLowerCase())">
-              <div>
-                <v-container>
-                  <v-row>
-                    <v-col cols="12" md="auto" style="min-width: 50%;" align-self="center">
-                      <v-img aspect-ratio='1.7' contain :src="`/img/${theme.id}.jpg`"/>
-                    </v-col>
-                    <v-col cols="12" md="auto">
-                      <span class="headline">{{ theme.name }}</span>
-                      <br>
-                      <span style="font-weight-thin">uploaded by {{ theme.createdBy }} on {{ new Date(Date.parse(theme.updated || theme.added)).toDateString() }}</span>
-                      <br><br>
-                      <div v-if="theme.supportedVersion">
-                        <span>Supported Software: {{ theme.software }} {{ theme.supportedVersion}}</span>
-                        <br><br>
-                      </div>
-                      <div v-if="theme.votes">
-                        <span>Rating: {{ theme.rating }} / 10</span>
-                        <br>
-                        <span>Votes: {{ theme.votes }}</span>
-                      </div>
-                      <span v-else>No votes</span>
-                      <br><br>
-                      <v-btn :href="`${theme.url}`">Download</v-btn>
-                    </v-col>
-                  </v-row>
-                </v-container>
-              </div>
-            </v-card>
-          </div>
-        </v-tab-item>
-      </v-tabs>
-    </v-content>
+    <v-main class="spiffybg">
+      <div class="content">
+        <v-select
+          v-model="software"
+          :items="softwareItems"
+          label="Software"
+          variant="solo"
+          class="mt-6 mx-4"
+        />
+        <v-text-field
+          v-model="search"
+          label="Search"
+          variant="solo"
+          class="mx-4"
+        />
+        <p v-if="visible.length === 0" class="mx-4">No themes found.</p>
+        <v-card v-for="theme in visible" :key="theme.id" class="mb-8 mx-4 pa-4">
+          <v-row align="center">
+            <v-col cols="12" md="6">
+              <v-img
+                :aspect-ratio="1.7"
+                :src="`/img/${theme.id}.jpg`"
+                :alt="`Preview of the ${theme.name} theme for ${theme.software}`"
+              />
+            </v-col>
+            <v-col cols="12" md="6">
+              <h2 class="name">{{ theme.name }}</h2>
+              <p>uploaded by {{ theme.createdBy }} on {{ formatDate(theme.updated || theme.added) }}</p>
+              <p v-if="theme.supportedVersion" class="mt-4">
+                Supported Software: {{ theme.software }} {{ theme.supportedVersion }}
+              </p>
+              <p v-if="theme.votes" class="mt-4">Rating: {{ theme.rating }} / 10<br>Votes: {{ theme.votes }}</p>
+              <p v-else class="mt-4">No votes</p>
+              <v-btn :href="theme.url" class="mt-4" rel="nofollow">Download</v-btn>
+            </v-col>
+          </v-row>
+        </v-card>
+        <footer class="mx-4 pb-6">
+          Browse by software:
+          <a v-for="item in softwareItems" :key="item" :href="`/themes/${slug(item)}.html`" class="mr-3">{{ item }}</a>
+        </footer>
+      </div>
+    </v-main>
   </v-app>
 </template>
 
-<script>
-import themes from '@/assets/meta.json'
+<script setup>
+import { computed, ref } from 'vue'
+import { useDisplay } from 'vuetify'
 import firstBy from 'thenby'
+import themes from '@/assets/meta.json'
 
-export default {
-  name: 'App',
-  data: () => ({
-    firstBy,
-    themes: [],
-    wii_items: [
-      'USB Loader GX',
-      'WiiFlow',
-      'MyMenuify',
-      'Gecko OS',
-      'Configurable USB Loader',
-      'Homebrew Channel',
-      'Wodeflow',
-      'Save Game GX',
-      'WiiMC'
-    ],
-    wii_value: 'USB Loader GX',
-    wii_search: ''
-  }),
-  mounted () {
-    this.$nextTick(() => {
-      this.themes = [...themes].reverse().sort(firstBy(theme => theme.votes * theme.rating, -1).thenBy('name'))
-    })
-  }
-}
+const softwareItems = [
+  'USB Loader GX',
+  'WiiFlow',
+  'MyMenuify',
+  'Gecko OS',
+  'Configurable USB Loader',
+  'Homebrew Channel',
+  'Wodeflow',
+  'Save Game GX',
+  'WiiMC'
+]
+const { xs } = useDisplay()
+const software = ref('USB Loader GX')
+const search = ref('')
+
+const sorted = [...themes].reverse().sort(firstBy((t) => t.votes * t.rating, -1).thenBy('name'))
+
+const visible = computed(() => {
+  const query = (search.value || '').toLowerCase()
+  return sorted.filter((t) => t.software === software.value && t.name.toLowerCase().includes(query))
+})
+
+const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+const formatDate = (value) => new Date(value).toDateString()
 </script>
 
 <style scoped>
-  .tab-item {
-    background: #303030;
-  }
-  .spiffybg {
-    background: url('/background.jpg');
-  }
+.spiffybg {
+  background: url('/background.jpg');
+}
+.content {
+  max-width: 75rem;
+  margin: 0 auto;
+}
+.title {
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+.name {
+  font-size: 1.5rem;
+  font-weight: 400;
+}
+footer a {
+  color: #64b5f6;
+}
 </style>

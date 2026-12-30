@@ -1,0 +1,113 @@
+// Generates the crawlable side of the site: static catalog pages, sitemap,
+// robots.txt, llms.txt and the JSON data. Search engines and AI crawlers that
+// do not run JavaScript can read the whole archive from these.
+import { readFileSync } from 'node:fs'
+
+export const SITE = 'https://theme.mariocube.com'
+
+export const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+
+export const escapeHtml = (s) => String(s)
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;')
+
+export function groupBySoftware (themes) {
+  const groups = new Map()
+  for (const theme of themes) {
+    if (!groups.has(theme.software)) groups.set(theme.software, [])
+    groups.get(theme.software).push(theme)
+  }
+  return [...groups]
+    .map(([software, list]) => ({
+      software,
+      path: `/themes/${slug(software)}.html`,
+      themes: list.sort((a, b) => a.name.localeCompare(b.name))
+    }))
+    .sort((a, b) => b.themes.length - a.themes.length)
+}
+
+const jsonLd = (data) =>
+  `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`
+
+function catalogPage ({ software, path, themes }, groups) {
+  const title = `${software} themes for Wii (${themes.length}) - Spiffy360 Archive`
+  const description = `Download ${themes.length} ${software} themes for the Nintendo Wii, preserved from the Spiffy360 theme site.`
+  const rows = themes.map((t) => {
+    const rating = t.votes ? `${t.rating}/10 from ${t.votes} votes` : 'no votes'
+    return `<li id="theme-${escapeHtml(t.id)}"><a href="${escapeHtml(t.url)}" rel="nofollow">${escapeHtml(t.name)}</a> by ${escapeHtml(t.createdBy)}, ${escapeHtml(String(t.added).slice(0, 10))}, ${rating}</li>`
+  }).join('\n')
+  const nav = groups.map((g) => `<a href="${g.path}">${escapeHtml(g.software)}</a>`).join(' | ')
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${escapeHtml(title)}</title>
+<meta name="description" content="${escapeHtml(description)}">
+<link rel="canonical" href="${SITE}${path}">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="${escapeHtml(title)}">
+<meta property="og:description" content="${escapeHtml(description)}">
+<meta property="og:url" content="${SITE}${path}">
+<meta property="og:image" content="${SITE}/icon-512.png">
+${jsonLd({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Spiffy360 Archive', item: `${SITE}/` },
+      { '@type': 'ListItem', position: 2, name: `${software} themes`, item: `${SITE}${path}` }
+    ]
+  })}
+<style>body{background:#121212;color:#eee;font:16px/1.6 system-ui,sans-serif;max-width:52rem;margin:0 auto;padding:1rem}a{color:#64b5f6}</style>
+</head>
+<body>
+<p><a href="/">Spiffy360 Archive</a></p>
+<h1>${escapeHtml(software)} themes for Wii</h1>
+<p>${escapeHtml(description)}</p>
+<ul>
+${rows}
+</ul>
+<nav><p>${nav}</p></nav>
+</body>
+</html>
+`
+}
+
+export function buildSeoFiles (themes) {
+  const groups = groupBySoftware(themes)
+  const urls = ['/', ...groups.map((g) => g.path)]
+  const list = groups
+    .map((g) => `- [${g.software} themes](${SITE}${g.path}): ${g.themes.length} themes`)
+    .join('\n')
+
+  return {
+    'robots.txt': `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`,
+    'sitemap.xml': `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${SITE}${u}</loc></url>`).join('\n')}\n</urlset>\n`,
+    'llms.txt': `# Spiffy360 Archive\n\n> An archive of ${themes.length} Nintendo Wii homebrew themes originally published on Spiffy360, each with a preview image, author, date, user rating and download link.\n\n## Catalog\n\n${list}\n\n## Data\n\n- [themes.json](${SITE}/themes.json): every theme as JSON. Preview images are at ${SITE}/img/{id}.jpg\n- [Full download archive](https://archive.org/download/spiffy360_wii_downloads/)\n`,
+    'themes.json': JSON.stringify(themes),
+    ...Object.fromEntries(groups.map((g) => [g.path.slice(1), catalogPage(g, groups)]))
+  }
+}
+
+export default function seo () {
+  const themes = JSON.parse(readFileSync(new URL('./src/assets/meta.json', import.meta.url)))
+  const groups = groupBySoftware(themes)
+  return {
+    name: 'seo',
+    transformIndexHtml (html) {
+      const links = groups
+        .map((g) => `<li><a href="${g.path}">${escapeHtml(g.software)} themes (${g.themes.length})</a></li>`)
+        .join('')
+      return html
+        .replaceAll('%THEME_COUNT%', String(themes.length))
+        .replace('<!-- static-catalog -->', `<ul>${links}</ul>`)
+    },
+    generateBundle () {
+      for (const [fileName, source] of Object.entries(buildSeoFiles(themes))) {
+        this.emitFile({ type: 'asset', fileName, source })
+      }
+    }
+  }
+}

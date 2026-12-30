@@ -1,10 +1,12 @@
-import Vue from 'vue'
+import { createApp } from 'vue'
+import { createVuetify } from 'vuetify'
+import { aliases, mdi } from 'vuetify/iconsets/mdi-svg'
+import 'vuetify/styles'
 import App from './App.vue'
-import vuetify from './plugins/vuetify'
 
-Vue.config.productionTip = false
+const vuetify = createVuetify({
+  theme: { defaultTheme: 'dark' },
+  icons: { defaultSet: 'mdi', aliases, sets: { mdi } }
+})
 
-new Vue({
-  vuetify,
-  render: h => h(App)
-}).$mount('#app')
+createApp(App).use(vuetify).mount('#app')
